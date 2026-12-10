@@ -6,8 +6,8 @@ builds from part1; run the secret experiment from part1/secrets. The secret
 is deliberately fake and must never be replaced by a real credential.
 
 Part 2 contains the lab queue. See part2/README.md for tests, single-replica
-Compose, the final three-replica proxy topology, and concurrency tools.
-Only the final app/ implementation is included in the runtime image.
+Compose, the final three-replica proxy topology, and the separate PostgreSQL
+and Prometheus stack. The standard runtime image uses the file queue.
 
 The unsafe queue used in the race experiment is preserved at commit
 1834e85 and as part2/experiments/queue_unsafe.py so it can also be inspected
@@ -19,4 +19,3 @@ A successful push to main publishes lab-queue to GHCR with an immutable
 release name and latest, publishes cc-hello:slim, deploys the static page,
 and creates an annotated Git tag. Both images are transferred from the
 build job as an artifact. See part2/README.md for manual tag deployment.
-The two optional bonus sections are omitted.

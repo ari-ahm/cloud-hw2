@@ -1,0 +1,32 @@
+# Total request rate, requests/s
+sum(rate(http_requests_total{job="app"}[1m]))
+
+# Error rate, responses/s grouped by HTTP status
+sum by (status) (rate(http_errors_total{job="app"}[1m]))
+
+# Mean response latency, seconds
+sum(rate(http_request_duration_seconds_sum{job="app"}[1m]))
+/
+sum(rate(http_request_duration_seconds_count{job="app"}[1m]))
+
+# Estimated p95 response latency, seconds
+histogram_quantile(
+  0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="app"}[1m]))
+)
+
+# Mean database operation time as observed by the app, seconds
+sum by (operation) (rate(queue_db_operation_duration_seconds_sum{job="app"}[1m]))
+/
+sum by (operation) (rate(queue_db_operation_duration_seconds_count{job="app"}[1m]))
+
+# Shared queue length, entries
+max(queue_length{job="app"})
+
+# Exporter scrape health and database connectivity
+up{job="db"} or on (__name__, instance) pg_up{job="db"}
+
+# Connections to the queue database
+pg_stat_database_numbackends{job="db",datname="lab_queue"}
+
+# Committed transactions
+pg_stat_database_xact_commit{job="db",datname="lab_queue"}

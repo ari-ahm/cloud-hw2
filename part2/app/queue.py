@@ -18,12 +18,17 @@ def _locked(path: Path):
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
-def join(path: str | Path, name: str) -> int:
+def validated_name(name: str) -> str:
     if not isinstance(name, str) or "\n" in name or "\r" in name:
         raise ValueError("invalid name")
     name = name.strip()
     if not name or len(name) > 40:
         raise ValueError("invalid name")
+    return name
+
+
+def join(path: str | Path, name: str) -> int:
+    name = validated_name(name)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with _locked(path):
